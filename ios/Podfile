@@ -18,6 +18,7 @@ target 'TodoApp' do
   config = use_native_modules!
 
   pod 'react-native-config', :path => '../node_modules/react-native-config'
+  pod 'GoogleUtilities', :modular_headers => true
 
   use_react_native!(
     :path => config[:reactNativePath],

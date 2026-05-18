@@ -29,7 +29,7 @@ const apiUrl =
 
 export const ENV = {
   // API Configuration
-  API_URL: apiUrl,
+  API_URL: apiUrl || 'https://dummyjson.com',
   API_TIMEOUT: parseInt(Config.API_TIMEOUT || '30000', 10),
 
   // Feature Flags
