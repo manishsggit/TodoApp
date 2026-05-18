@@ -33,6 +33,7 @@ export async function displayNotification(
     android: {
       channelId: ANDROID_CHANNEL_ID,
       importance: AndroidImportance.HIGH,
+      smallIcon: 'ic_notification',
       pressAction: { id: 'default' },
     },
   });
@@ -40,6 +41,7 @@ export async function displayNotification(
 
 class NotificationService {
   private navigationRef: any = null;
+  private initialized = false;
   private handlersRegistered = false;
   private unsubscribeOnMessage: (() => void) | null = null;
 
@@ -48,14 +50,26 @@ class NotificationService {
   }
 
   async requestPermission(): Promise<boolean> {
-    if (Platform.OS === 'android' && Platform.Version >= 33) {
-      const result = await PermissionsAndroid.request(
-        PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
-      );
-      return result === PermissionsAndroid.RESULTS.GRANTED;
+    if (Platform.OS === 'android') {
+      if (Platform.Version >= 33) {
+        const result = await PermissionsAndroid.request(
+          PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
+        );
+        return result === PermissionsAndroid.RESULTS.GRANTED;
+      }
+      return true; // Android < 13 doesn't need runtime permission
     }
-    // iOS
-    const authStatus = await messaging().requestPermission();
+    // iOS — explicit options required to trigger the system dialog
+    const authStatus = await messaging().requestPermission({
+      alert: true,
+      badge: true,
+      sound: true,
+      announcement: false,
+      carPlay: false,
+      criticalAlert: false,
+      provisional: false,
+    });
+    console.log('🔔 iOS permission status:', authStatus);
     return (
       authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
       authStatus === messaging.AuthorizationStatus.PROVISIONAL
@@ -64,6 +78,7 @@ class NotificationService {
 
   async getFCMToken(): Promise<string | null> {
     try {
+      console.log('🔄 Requesting FCM token...');
       const token = await messaging().getToken();
       console.log('========== FCM TOKEN ==========');
       console.log(token);
@@ -72,6 +87,16 @@ class NotificationService {
       return token;
     } catch (error) {
       console.error('❌ Error getting FCM token:', error);
+      // On iOS, APNs token may not be ready at launch — listen for it
+      if (Platform.OS === 'ios') {
+        console.log('⏳ Waiting for APNs token via onTokenRefresh...');
+        messaging().onTokenRefresh(async token => {
+          console.log('========== FCM TOKEN (refreshed) ==========');
+          console.log(token);
+          console.log('===========================================');
+          await storageService.saveFCMToken(token);
+        });
+      }
       return null;
     }
   }
@@ -114,17 +139,25 @@ class NotificationService {
   }
 
   async initialize(): Promise<void> {
+    if (this.initialized) return;
     if (getApps().length === 0) {
       console.warn('⚠️ Firebase not configured — add GoogleService-Info.plist / google-services.json to enable notifications');
       return;
     }
+    this.initialized = true;
+    console.log('🔔 Initializing notifications...');
     try {
       // Create Android channel first — must exist before any notification is shown
       await createAndroidChannel();
+      // iOS requires APNs registration before getToken() can be called
+      if (Platform.OS === 'ios') {
+        await messaging().registerDeviceForRemoteMessages();
+      }
       await this.requestPermission();
       await this.getFCMToken();
       this.setupMessageHandlers();
     } catch (error) {
+      this.initialized = false; // allow retry on failure
       console.error('❌ Error initializing notifications:', error);
     }
   }

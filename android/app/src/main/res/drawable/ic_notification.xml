@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+
+    <!-- Blue circular background -->
+    <path
+        android:fillColor="#3F7DE8"
+        android:pathData="M48,0
+                          A48,48 0 1,1 47.9,0 Z" />
+
+    <!-- Check mark -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M28,40 L38,50 L58,30
+                          L54,26 L38,44 L32,38 Z" />
+
+    <!-- First line -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M44,32 H70
+                          A2,2 0 0,1 70,36
+                          H44
+                          A2,2 0 0,1 44,32 Z" />
+
+    <!-- Second line -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M44,48 H70
+                          A2,2 0 0,1 70,52
+                          H44
+                          A2,2 0 0,1 44,48 Z" />
+
+    <!-- Third line -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M44,64 H70
+                          A2,2 0 0,1 70,68
+                          H44
+                          A2,2 0 0,1 44,64 Z" />
+
+    <!-- Circle bullets -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M28,52
+                          A4,4 0 1,1 27.9,52 Z" />
+
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M28,68
+                          A4,4 0 1,1 27.9,68 Z" />
+
+</vector>
